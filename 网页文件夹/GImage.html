@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI图片创作</title>
+    <style>
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+<!--        .container {-->
+<!--            max-width: 1000px;-->
+<!--            margin: 0 auto;-->
+<!--            background: white;-->
+<!--            padding: 20px;-->
+<!--            border-radius: 10px;-->
+<!--            box-shadow: 0 0 15px rgba(0,0,0,0.1);-->
+<!--        }-->
+html {
+  font-size: 1.5vw;
+}
+
+.container {
+  width: 90vw;
+  height: auto;
+  margin: 0 auto; /* ✅ 让 container 居中 */
+}
+
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .upload-section {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        .preview-box {
+            flex: 1;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            background: #fafafa;
+        }
+        .preview-box h3 {
+            margin-top: 0;
+            color: #3498db;
+        }
+        .preview-img {
+            max-width: 100%;
+            max-height: 300px;
+            margin: 15px 0;
+            border-radius: 5px;
+            display: none;
+        }
+        .controls {
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="file"], textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .slider-container input[type="range"] {
+            flex-grow: 1;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid #3498db;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .error-message {
+            color: #e74c3c;
+            text-align: center;
+            margin: 10px 0;
+            display: none;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .action-buttons button {
+            flex: 1;
+        }
+        #uploadBtn {
+            background-color: #2ecc71;
+        }
+        #uploadBtn:hover {
+            background-color: #27ae60;
+        }
+        @media (max-width: 768px) {
+            .upload-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI图片创作</h1>
+
+        <div class="upload-section">
+            <div class="preview-box">
+                <h3>原始图片</h3>
+                <img id="originalPreview" class="preview-img" alt="原始图片预览">
+                <p id="originalText">未选择图片</p>
+            </div>
+
+            <div class="preview-box">
+                <h3>生成图片</h3>
+                <img id="generatedPreview" class="preview-img" alt="生成图片预览">
+                <p id="generatedText">等待生成...</p>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="form-group">
+                <label for="prompt">图片描述（提示词）:</label>
+                <textarea id="prompt" placeholder="例如：背景为纯白色，线条清晰"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="style">选择风格:</label>
+                <select id="style">
+                    <option value="101">写实风格</option>
+                    <option value="102">卡通风格</option>
+                    <option value="116">艺术风格</option>
+                    <option value="201">日系动漫</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>风格强度:</label>
+                <div class="slider-container">
+                    <input type="range" id="strength" min="0.1" max="1.0" step="0.1" value="0.6">
+                    <span id="strengthValue">0.6</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="selectFileBtn">选择图片</button>
+            <button id="generateBtn">生成图片</button>
+            <button id="uploadOriginalBtn">上传原图</button>
+            <button id="uploadGeneratedBtn">上传生成图</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p id="loadingText">处理中，请稍候...</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const originalPreview = document.getElementById('originalPreview');
+        const originalText = document.getElementById('originalText');
+        const generatedPreview = document.getElementById('generatedPreview');
+        const generatedText = document.getElementById('generatedText');
+        const selectFileBtn = document.getElementById('selectFileBtn');
+        const generateBtn = document.getElementById('generateBtn');
+        const uploadOriginalBtn = document.getElementById('uploadOriginalBtn');
+        const uploadGeneratedBtn = document.getElementById('uploadGeneratedBtn');
+        const loading = document.getElementById('loading');
+        const loadingText = document.getElementById('loadingText');
+        const errorMessage = document.getElementById('errorMessage');
+        const strengthSlider = document.getElementById('strength');
+        const strengthValue = document.getElementById('strengthValue');
+
+        let originalFile = null;
+        let generatedImageData = null;
+
+        strengthSlider.addEventListener('input', () => {
+            strengthValue.textContent = strengthSlider.value;
+        });
+
+        selectFileBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            originalFile = file;
+            originalText.textContent = file.name;
+            originalPreview.src = URL.createObjectURL(file);
+            originalPreview.style.display = 'block';
+
+            // Reset
+            generatedPreview.src = '';
+            generatedPreview.style.display = 'none';
+            generatedText.textContent = '等待生成...';
+            generatedImageData = null;
+
+            showMessage('已选择图片，可以开始生成', 'success');
+        });
+
+        generateBtn.addEventListener('click', async () => {
+            if (!originalFile) {
+                showMessage('请先选择图片', 'error');
+                return;
+            }
+
+            try {
+                loadingText.textContent = 'AI正在生成图片...';
+                loading.style.display = 'block';
+                errorMessage.style.display = 'none';
+                generateBtn.disabled = true;
+
+                const formData = new FormData();
+                formData.append('file', originalFile);
+                formData.append('prompt', document.getElementById('prompt').value || '背景为纯白色，线条清晰');
+                formData.append('style', document.getElementById('style').value);
+                formData.append('strength', strengthSlider.value);
+
+                const response = await fetch('/ai_image', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || '生成失败');
+                }
+
+                if (result.image_url) {
+                    generatedImageData = result.image_url;
+                    generatedPreview.src = result.image_url;
+                } else if (result.image_base64) {
+                    generatedImageData = `data:image/jpeg;base64,${result.image_base64}`;
+                    generatedPreview.src = generatedImageData;
+                } else {
+                    throw new Error('无效的图片数据');
+                }
+
+                generatedPreview.style.display = 'block';
+                generatedText.textContent = '生成成功！';
+                showMessage('图片生成成功', 'success');
+
+            } catch (error) {
+                console.error('生成错误:', error);
+                showMessage(`生成失败: ${error.message}`, 'error');
+            } finally {
+                loading.style.display = 'none';
+                generateBtn.disabled = false;
+            }
+        });
+
+        uploadOriginalBtn.addEventListener('click', async () => {
+            try {
+                if (!originalFile) {
+                    showMessage('没有可上传的原始图片', 'error');
+                    return;
+                }
+
+                loadingText.textContent = '正在上传原始图片...';
+                loading.style.display = 'block';
+                errorMessage.style.display = 'none';
+                uploadOriginalBtn.disabled = true;
+
+                const formData = new FormData();
+                formData.append('file', originalFile);
+
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || '上传失败');
+                }
+
+                showMessage(`上传成功: ${result.message || '已完成'}`, 'success');
+
+            } catch (error) {
+                console.error('上传错误:', error);
+                showMessage(`上传失败: ${error.message}`, 'error');
+            } finally {
+                loading.style.display = 'none';
+                uploadOriginalBtn.disabled = false;
+            }
+        });
+
+        uploadGeneratedBtn.addEventListener('click', async () => {
+            try {
+                if (!generatedImageData) {
+                    showMessage('没有生成的图片可上传', 'error');
+                    return;
+                }
+
+                loadingText.textContent = '正在上传生成图片...';
+                loading.style.display = 'block';
+                errorMessage.style.display = 'none';
+                uploadGeneratedBtn.disabled = true;
+
+                const formData = new FormData();
+
+                const blob = await fetch(generatedImageData).then(r => r.blob());
+                formData.append('file', blob, 'generated.jpg');
+
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || '上传失败');
+                }
+
+                showMessage(`上传成功: ${result.message || '已完成'}`, 'success');
+
+            } catch (error) {
+                console.error('上传错误:', error);
+                showMessage(`上传失败: ${error.message}`, 'error');
+            } finally {
+                loading.style.display = 'none';
+                uploadGeneratedBtn.disabled = false;
+            }
+        });
+
+        function showMessage(message, type = 'info') {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            errorMessage.style.color = type === 'error' ? '#e74c3c' : '#2ecc71';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

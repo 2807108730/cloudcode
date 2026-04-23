@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to www.aihualadashi.cn</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        header {
+            background-color: #282c34;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 36px;
+            margin: 0;
+        }
+
+        header p {
+            font-size: 20px;
+            color: goldenrod;
+        }
+
+        .content {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 23%;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        .card img, .card video {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+           /* 设置video框的大小 */
+       .card video {
+            width: 100%; /* 设定宽度为父元素的100% */
+            height: 400px; /* 高度自动调整，保持视频比例 */
+            max-height: 300px; /* 可选：限制最大高度 */
+        }
+        .login-form {
+            padding: 24px; /* 增加内边距 */
+        }
+
+        .login-form form {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .login-form form label {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .login-form form input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 18px;
+        }
+
+        .login-form form .button-group {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .login-form form .button-group button,
+        .login-form form .button-group a {
+            width: 32%; /* 设置所有按钮的宽度相等 */
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            text-align: center;
+            text-decoration: none; /* 移除链接的下划线 */
+            display: block; /* 将链接转换为块级元素 */
+            box-sizing: border-box;
+        }
+
+        .login-form form .button-group button:hover {
+            background-color: #0056b3;
+        }
+
+        .login-form form .button-group a {
+            background-color: #28a745;
+        }
+
+        .login-form form .button-group a:hover {
+            background-color: #218838;
+        }
+
+        footer {
+            background-color: #282c34;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .image-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px; /* 图片之间的间距 */
+    }
+
+    .image-grid img {
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+    }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>AI画蜡大师</h1>
+        <p>www.aihualadashi.cn</p>
+    </header>
+
+    <div class="content">
+        <div class="card">
+            <h2>机器图片展示</h2>
+            <img src="/static/p1.jpg" alt="机器图片">
+        </div>
+
+        <div class="card">
+            <h2>视频展示</h2>
+            <video controls>
+                <source src="/static/v1.mp4" type="video/mp4" autoplay>
+                您的浏览器不支持视频播放。
+            </video>
+        </div>
+
+        <div class="card">
+            <h2>图片展示</h2>
+            <div class="image-grid">
+                <img src="/static/p2.jpg" alt="图片1">
+                <img src="/static/p3.jpg" alt="图片2">
+                <img src="/static/p4.jpg" alt="图片3">
+                <img src="/static/p5.jpg" alt="图片4">
+            </div>
+        </div>
+
+        <div class="card login-form">
+            <h2>用户登录</h2>
+            <form action="/login" method="post">
+                <label for="username">用户名：</label>
+                <input type="text" id="username" name="username" required>
+
+                <label for="password">密码：</label>
+                <input type="password" id="password" name="password" required>
+
+                <div class="button-group">
+                    <button type="submit">登录</button>
+                    <button type="reset">重置</button>
+                    <a href="/static/register.html">
+                        注册
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2024 AI画蜡大师. All rights reserved. 本网站的备案号为：<a href="https://beian.miit.gov.cn/" target="_blank">鄂ICP备2024069175号</a></p>
+       
+    </footer>
+</body>
+</html>
